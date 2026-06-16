@@ -5,11 +5,14 @@ name: Release
 #   typescript-v1.2.3-rc.1   -> npm "next"   + GitHub Packages
 #   python-v0.1.0            -> PyPI (stable)
 #   python-v0.1.0rc1         -> PyPI (pre-release)
+#   rust-v0.1.0              -> crates.io (stable)
+#   rust-v0.1.0-rc.1         -> crates.io (pre-release)
 on:
   push:
     tags:
       - "typescript-v*"
       - "python-v*"
+      - "rust-v*"
 
 jobs:
   typescript:
@@ -91,3 +94,38 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: packages/python/dist
+
+  rust:
+    name: Rust → crates.io
+    if: startsWith(github.ref_name, 'rust-v')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/rust
+    permissions:
+      contents: read
+      id-token: write # required for crates.io trusted publishing (OIDC)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/rust
+      - run: cargo test
+      - name: Set release version from tag
+        # cargo-edit provides `cargo set-version`, which rewrites Cargo.toml and
+        # Cargo.lock so the published version matches the tag.
+        run: |
+          cargo install cargo-edit --locked
+          cargo set-version "${GITHUB_REF_NAME#rust-v}"
+      # Exchanges the workflow's OIDC identity for a short-lived crates.io token
+      # (auto-revoked when the job ends). The crate must already exist with a
+      # Trusted Publisher configured in its crates.io settings; the very first
+      # publish has to be done once manually with an API token.
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      # --allow-dirty: `cargo set-version` above leaves Cargo.toml/Cargo.lock
+      # modified in the working tree (the bump is intentionally not committed).
+      - run: cargo publish --allow-dirty
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

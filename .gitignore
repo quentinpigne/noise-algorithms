@@ -14,5 +14,8 @@ build/
 .ruff_cache/
 packages/python/tests/output/
 
+# Rust
+target/
+
 # Shared
 .DS_Store

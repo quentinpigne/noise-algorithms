@@ -46,6 +46,21 @@ uv run ruff format .    # format
 Please make sure tests pass and `ruff check` is clean before opening a pull
 request.
 
+## Rust package (`packages/rust`)
+
+Requires a stable Rust toolchain (with `rustfmt` and `clippy`).
+
+```sh
+cd packages/rust
+cargo test                          # tests
+cargo fmt                           # format
+cargo clippy --all-targets          # lint
+cargo build --release               # build
+```
+
+Please make sure `cargo test`, `cargo fmt --check` and
+`cargo clippy --all-targets -- -D warnings` pass before opening a pull request.
+
 ## Adding a new algorithm
 
 When adding a new noise algorithm, keep the public API consistent across

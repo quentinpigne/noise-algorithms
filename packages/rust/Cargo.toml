@@ -1,0 +1,17 @@
+[package]
+name = "noise-algorithms"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A collection of noise generation algorithms (Perlin, ...) in pure Rust"
+readme = "README.md"
+license = "MIT"
+authors = ["Quentin Pigné"]
+repository = "https://github.com/quentinpigne/noise-algorithms"
+homepage = "https://github.com/quentinpigne/noise-algorithms/tree/main/packages/rust#readme"
+documentation = "https://docs.rs/noise-algorithms"
+keywords = ["noise", "perlin", "perlin-noise", "procedural", "noise-generator"]
+categories = ["graphics", "mathematics", "algorithms"]
+
+[lib]
+name = "noise_algorithms"

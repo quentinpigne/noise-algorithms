@@ -63,6 +63,7 @@ See each package's README for the full API and configuration options.
 packages/
   typescript/   # @quentinpigne/noise-algorithms (npm / GitHub Packages)
   python/       # noise-algorithms (PyPI)
+  rust/         # noise-algorithms (crates.io) — in progress
 ```
 
 ## Roadmap
