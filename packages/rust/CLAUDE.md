@@ -21,8 +21,16 @@ cargo publish --dry-run             # what the snapshot job verifies
 
 ## Layout
 
+**Module files:** a module with children is `foo.rs` next to a `foo/` directory
+holding them — never `foo/mod.rs`. Enforced by `clippy::mod_module_files` in
+`Cargo.toml`'s `[lints.clippy]`, which CI's `-D warnings` turns into a hard
+failure. (This is the edition-2018 layout, not something new in 2024; `mod.rs`
+is the 2015 legacy.)
+
 - `src/lib.rs` — crate root: module wiring and the public re-exports.
 - `src/noise_generator.rs` — the `NoiseGenerator{1,2,3}D` traits (one octave).
+- `src/utils.rs` + `src/utils/` — private helpers; `mod utils;` has no `pub`, so
+  nothing there can leak out of the crate. Items are `pub(crate)`.
 
 Planned, to mirror the TypeScript and Python packages:
 `fractal_noise_generator.rs` (the `FractalNoiseGenerator{1,2,3}D` traits + the
@@ -33,6 +41,9 @@ dimension-agnostic fBm engine), `perlin_noise/` (abstract octave engine +
 
 ## Conventions & gotchas
 
+- **Unit tests live in the file they test** (`#[cfg(test)] mod tests`), not in
+  `tests/` — the latter only sees the public API, so it can never reach `utils`.
+  Reserve `tests/` for conformance and integration.
 - **Naming:** homogeneous with the other packages, only the casing changes —
   types stay `PerlinNoise2D`, free functions become `perlin_2d` (snake_case, as
   in Python).

@@ -15,3 +15,10 @@ categories = ["graphics", "mathematics", "algorithms"]
 
 [lib]
 name = "noise_algorithms"
+
+[lints.clippy]
+# Enforce the `utils.rs` + `utils/` module layout (edition 2018 style) rather
+# than `mod.rs` files, which are indistinguishable from one another in an editor.
+# A `restriction` lint, so it is off by default; CI runs clippy with -D warnings,
+# which turns this into a build failure.
+mod_module_files = "warn"

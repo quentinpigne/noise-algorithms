@@ -15,5 +15,6 @@
 #![forbid(unsafe_code)]
 
 mod noise_generator;
+mod utils;
 
 pub use noise_generator::{NoiseGenerator1D, NoiseGenerator2D, NoiseGenerator3D};
