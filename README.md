@@ -14,6 +14,7 @@ in real projects.
 | --- | --- | --- | --- |
 | TypeScript | [`@quentinpigne/noise-algorithms`](https://www.npmjs.com/package/@quentinpigne/noise-algorithms) | npm / GitHub Packages | [`packages/typescript`](./packages/typescript) |
 | Python | [`noise-algorithms`](https://pypi.org/project/noise-algorithms/) | PyPI | [`packages/python`](./packages/python) |
+| Rust | [`noise-algorithms`](https://crates.io/crates/noise-algorithms) | crates.io | [`packages/rust`](./packages/rust) |
 
 ## Algorithms
 
@@ -55,6 +56,19 @@ from noise_algorithms import fractal_perlin_2d
 print(fractal_perlin_2d(12, 7, seed=42))  # fractal value in [-1, 1]
 ```
 
+**Rust**
+
+```sh
+cargo add noise-algorithms
+```
+
+```rust
+use noise_algorithms::perlin_noise::{FractalPerlinOptions, fractal_perlin_2d};
+
+let options = FractalPerlinOptions { seed: 42.into(), ..Default::default() };
+println!("{}", fractal_perlin_2d(12.0, 7.0, &options).unwrap()); // fractal value in [-1, 1]
+```
+
 See each package's README for the full API and configuration options.
 
 ## Repository layout
@@ -63,7 +77,7 @@ See each package's README for the full API and configuration options.
 packages/
   typescript/   # @quentinpigne/noise-algorithms (npm / GitHub Packages)
   python/       # noise-algorithms (PyPI)
-  rust/         # noise-algorithms (crates.io) — in progress
+  rust/         # noise-algorithms (crates.io)
 ```
 
 ## Roadmap
@@ -83,7 +97,7 @@ schedule. Order is not significant, and suggestions are welcome.
 
 - [x] TypeScript — npm / GitHub Packages
 - [x] Python — PyPI
-- [ ] Rust — crates.io
+- [x] Rust — crates.io
 - [ ] Go — pkg.go.dev
 - [ ] C / C++
 

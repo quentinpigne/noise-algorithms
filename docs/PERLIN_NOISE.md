@@ -327,10 +327,11 @@ same stream as a 3D one. This order is part of the cross-language invariant.
 The implementation mirrors the structure above. The **engine is
 dimension-agnostic** and lives in a shared base class; each dimension only
 supplies its **gradient strategy**. That form is the one this section describes,
-because it is the one that reads like the maths — and it is the form both
-packages still ship, still export and still test against.
+because it is the one that reads like the maths — and it is the form every
+package still ships and still tests against (TypeScript and Python export it;
+Rust keeps it crate-private, see §9.6).
 
-**Neither package runs it on the hot path.** The generic engine expresses §7
+**No package runs it on the hot path.** The generic engine expresses §7
 faithfully and pays for it: coordinates, corner offsets and the intermediate
 reductions all travel in arrays, which is sixteen allocations per 3D call.
 Measured, that cost eleven times the arithmetic it performed in TypeScript —
@@ -345,7 +346,7 @@ field is unchanged bit-for-bit; the conformance vectors, the image snapshots and
 a dedicated agreement test in each language are what prove it. The generic engine
 is still there — it remains the extension point for a new dimension, and it is
 the oracle the unrolled code is checked against. Read §9.2 for the algorithm, and
-either package's `perlin_{1,2,3}d` / `perlin-noise-{1,2,3}d` for the shape it
+any package's `perlin_{1,2,3}d` / `perlin-noise-{1,2,3}d` for the shape it
 takes when a voxel world asks for two thousand samples per chunk.
 
 ### 9.1 File map (Python)
@@ -478,32 +479,61 @@ dimension interfaces under `src/interfaces/`. `PerlinNoise1D/2D/3D` implement th
 single-octave side; `FractalPerlinNoise1D/2D/3D` extend `FractalNoiseGenerator`
 for the fractal side.
 
-The **public API is homogeneous across both packages** — the same four entry
+The **public API is homogeneous across the packages** — the same four entry
 points per dimension, differing only by each language's casing convention:
 
-| Entry point | TypeScript | Python |
-| --- | --- | --- |
-| Single-octave class | `PerlinNoise2D` | `PerlinNoise2D` |
-| Single-octave function | `perlin2D(x, y, options?)` | `perlin_2d(x, y, *, seed=0)` |
-| Fractal class | `FractalPerlinNoise2D` | `FractalPerlinNoise2D` |
-| Fractal function | `fractalPerlin2D(x, y, options?)` | `fractal_perlin_2d(x, y, …)` |
+| Entry point | TypeScript | Python | Rust |
+| --- | --- | --- | --- |
+| Single-octave class | `PerlinNoise2D` | `PerlinNoise2D` | `PerlinNoise2D` |
+| Single-octave function | `perlin2D(x, y, options?)` | `perlin_2d(x, y, *, seed=0)` | `perlin_2d(x, y, seed)` |
+| Fractal class | `FractalPerlinNoise2D` | `FractalPerlinNoise2D` | `FractalPerlinNoise2D` |
+| Fractal function | `fractalPerlin2D(x, y, options?)` | `fractal_perlin_2d(x, y, …)` | `fractal_perlin_2d(x, y, &options)` |
 
 The remaining differences are idiomatic: TS takes a single options object
-(`new FractalPerlinNoise2D({ octaves, frequency, … })`) while Python uses
-keyword-only arguments. Every parameter is optional and named, so new ones can
+(`new FractalPerlinNoise2D({ octaves, frequency, … })`), Python uses
+keyword-only arguments, and Rust an options struct completed with
+`..Default::default()`. Every parameter is optional and named, so new ones can
 be added without breaking existing call sites.
 
-> **Cross-language note.** Both packages build the permutation table with the
+> **Cross-language note.** Every package builds the permutation table with the
 > same portable PRNG — a 32-bit **xorshift32** (`utils/seeded-random.ts` /
-> `_seeded_random.py`) driving a Fisher-Yates shuffle with an integer-modulo
-> index. It uses only masked 32-bit integer ops, so it is bit-identical in every
-> language: **the same seed produces the same field** in Python and TypeScript.
-> A set of shared conformance vectors in both test suites guards against drift,
-> asserted exactly rather than within a tolerance — the same decimal literals,
-> round-tripping to the same f64 in each language.
-> The default seed is `0` in both. A **string** seed is first hashed to a uint32
+> `_seeded_random.py` / `utils/seeded_random.rs`) driving a Fisher-Yates shuffle
+> with an integer-modulo index. It uses only 32-bit integer ops, so it is
+> bit-identical in every language: **the same seed produces the same field** in
+> TypeScript, Python and Rust. A set of shared conformance vectors in every test
+> suite guards against drift, asserted exactly rather than within a tolerance —
+> the same decimal literals, round-tripping to the same f64 in each language.
+> The default seed is `0` everywhere. A **string** seed is first hashed to a uint32
 > with **FNV-1a** over its UTF-8 bytes (same module, also bit-identical), so
 > named seeds like `"my-world"` work and match across languages.
+
+### 9.6 Rust parity
+
+The Rust crate (`packages/rust`) keeps the architecture but not the class
+hierarchy, which Rust has no way to express:
+
+| Concept | TypeScript / Python | Rust |
+| --- | --- | --- |
+| Dimension interfaces | `NoiseGenerator{1,2,3}D`, `FractalNoiseGenerator{1,2,3}D` | the same, as public traits |
+| Abstract `NoiseGenerator` (holds the seed) | base class | the `Seed` type: any integer or string, `Into<Seed>` |
+| Abstract `PerlinNoise` (generic octave) | base class | crate-private trait `PerlinNoise` |
+| Abstract `FractalNoiseGenerator` (generic fBm) | base class | crate-private trait `FractalNoiseGenerator` |
+| Shared or independent octave sources | flag + arrays | `enum OctaveSources { Shared, Independent }` |
+| Invalid fractal options | `RangeError` / `ValueError` | `Result<_, FractalOptionsError>` |
+
+The generic engines are **compiled for the test suite only**: nothing in the
+library calls them, so they would be dead code, and they live on as the
+specification `src/perlin_noise/octave_agreement.rs` pins the unrolled paths to.
+
+Two traps are specific to the port, and both would have broken the invariant
+silently:
+
+- `UNIT` must be the f64 that `1.0 / sqrt(2)` computes — not
+  `std::f64::consts::FRAC_1_SQRT_2`, which is one ULP above.
+- `floor(c) & 255` cannot be written `c.floor() as i64 & 255`: Rust's
+  float-to-int casts **saturate**, so past 2⁶³ the cast pins to `i64::MAX` and the
+  cell comes out 255, where JavaScript (which wraps modulo 2³²) and Python (whose
+  integers are unbounded) both give 0. `lattice_cell` computes the true value.
 
 ---
 
