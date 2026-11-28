@@ -1,13 +1,12 @@
-// TEMPORARY: nothing in the crate calls these yet, so the plain `lib` target
-// (where #[cfg(test)] has removed the callers) trips dead_code, and CI runs
-// clippy with -D warnings. Remove once perlin_noise/ consumes them.
-// Not #[expect]: the lint does not fire in the `lib test` target, so the
-// expectation would go unfulfilled there and fail the build instead.
-#[allow(dead_code)]
+//! Private helpers shared by every noise algorithm. `mod utils;` has no `pub`,
+//! so nothing here can leak out of the crate: the items are `pub(crate)`.
+
 mod constants;
-#[allow(dead_code)]
 mod interpolation;
-#[allow(dead_code)]
 mod permutation;
-#[allow(dead_code)]
 mod seeded_random;
+
+pub(crate) use constants::UNIT;
+pub(crate) use interpolation::{fade, lerp};
+pub(crate) use permutation::{Permutation, build_permutation, lattice_cell};
+pub(crate) use seeded_random::{Xorshift32, fnv1a32};

@@ -22,3 +22,6 @@ name = "noise_algorithms"
 # A `restriction` lint, so it is off by default; CI runs clippy with -D warnings,
 # which turns this into a build failure.
 mod_module_files = "warn"
+
+[dev-dependencies]
+png = "0.18.1"
