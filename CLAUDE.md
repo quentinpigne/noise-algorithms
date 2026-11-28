@@ -3,7 +3,7 @@
 Polyglot monorepo: the same noise algorithms implemented as idiomatic, **independently
 versioned** libraries, one per language under `packages/<lang>`. Currently
 TypeScript (npm) and Python (PyPI); a Rust crate is scaffolded on the
-`feat/rust-crate-scaffold` branch.
+`feat/rust-perlin-noise` branch.
 
 Per-package dev details live in `packages/<lang>/CLAUDE.md`. This file covers what
 is true across the whole repo.
