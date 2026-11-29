@@ -20,12 +20,11 @@
 //! use noise_algorithms::perlin_noise::{FractalPerlinNoise2D, FractalPerlinOptions};
 //! use noise_algorithms::{GridRegion, sample_grid, to_unit_range};
 //!
-//! let terrain = FractalPerlinNoise2D::new(&FractalPerlinOptions {
-//!     seed: "my-world".into(),
-//!     frequency: 0.02,
-//!     octaves: Some(6),
-//!     ..Default::default()
-//! })?;
+//! let options = FractalPerlinOptions::default()
+//!     .with_seed("my-world")
+//!     .with_frequency(0.02)
+//!     .with_octaves(6);
+//! let terrain = FractalPerlinNoise2D::new(&options)?;
 //!
 //! let heights = sample_grid(&terrain, &GridRegion { width: 256, height: 256, ..Default::default() });
 //! let gray = (to_unit_range(heights[10][20]) * 255.0) as u8;

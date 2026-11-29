@@ -46,10 +46,7 @@ fn assert_vector(actual: f64, expected: f64, expected_bits: u64) {
 
 /// The options most tests need: a seed, everything else by default.
 fn seeded(seed: impl Into<Seed>) -> FractalPerlinOptions {
-    FractalPerlinOptions {
-        seed: seed.into(),
-        ..Default::default()
-    }
+    FractalPerlinOptions::default().with_seed(seed)
 }
 
 mod single_octave {
@@ -156,13 +153,13 @@ mod fractal {
     #[test]
     fn defaults_to_the_documented_parameters() {
         // Four octaves, lacunarity 2, persistence 0.5, frequency 0.01.
-        let explicit = FractalPerlinNoise2D::new(&FractalPerlinOptions {
-            octaves: Some(4),
-            lacunarity: 2.0,
-            persistence: 0.5,
-            frequency: 0.01,
-            ..Default::default()
-        })
+        let explicit = FractalPerlinNoise2D::new(
+            &FractalPerlinOptions::default()
+                .with_octaves(4)
+                .with_lacunarity(2.0)
+                .with_persistence(0.5)
+                .with_frequency(0.01),
+        )
         .unwrap();
         let default = FractalPerlinNoise2D::default();
         for (x, y) in [(1.5, 2.5), (-70.25, 31.125), (1234.5, -987.75)] {
@@ -176,24 +173,16 @@ mod fractal {
     #[test]
     fn changes_output_with_the_number_of_octaves() {
         let octaves = |count| {
-            FractalPerlinNoise2D::new(&FractalPerlinOptions {
-                seed: 42.into(),
-                octaves: Some(count),
-                ..Default::default()
-            })
-            .unwrap()
-            .noise(1.5, 2.5)
+            FractalPerlinNoise2D::new(&seeded(42).with_octaves(count))
+                .unwrap()
+                .noise(1.5, 2.5)
         };
         assert_ne!(octaves(1), octaves(6));
     }
 
     #[test]
     fn exposes_one_shot_functions_matching_the_generators() {
-        let options = FractalPerlinOptions {
-            seed: 42.into(),
-            octaves: Some(3),
-            ..Default::default()
-        };
+        let options = seeded(42).with_octaves(3);
         assert_eq!(
             fractal_perlin_1d(1.5, &options).unwrap().to_bits(),
             FractalPerlinNoise1D::new(&options)
@@ -262,13 +251,10 @@ mod weighted_and_independent_octaves {
     use super::*;
 
     fn independent() -> FractalPerlinOptions {
-        FractalPerlinOptions {
-            seed: 42.into(),
-            amplitudes: Some(vec![1.0, 2.0, 0.0, 1.0]),
-            independent_octaves: true,
-            frequency: 0.25,
-            ..Default::default()
-        }
+        seeded(42)
+            .with_amplitudes([1.0, 2.0, 0.0, 1.0])
+            .with_independent_octaves(true)
+            .with_frequency(0.25)
     }
 
     // Cross-language conformance vectors: the octave sources are drawn from
@@ -293,12 +279,9 @@ mod weighted_and_independent_octaves {
 
     #[test]
     fn weights_shared_octaves() {
-        let options = FractalPerlinOptions {
-            seed: 42.into(),
-            amplitudes: Some(vec![1.0, 2.0, 0.0, 1.0]),
-            frequency: 0.25,
-            ..Default::default()
-        };
+        let options = seeded(42)
+            .with_amplitudes([1.0, 2.0, 0.0, 1.0])
+            .with_frequency(0.25);
         let value = fractal_perlin_2d(0.5, 0.5, &options).unwrap();
         assert_vector(value, 0.033605902542557374, 0x3fa134caf8bee5d3);
     }
@@ -310,26 +293,16 @@ mod weighted_and_independent_octaves {
         let shared = fractal_perlin_3d(0.0, 0.0, 0.0, &seeded("monde")).unwrap();
         assert_vector(shared, 0.0, 0x0000000000000000);
 
-        let options = FractalPerlinOptions {
-            independent_octaves: true,
-            ..seeded("monde")
-        };
+        let options = seeded("monde").with_independent_octaves(true);
         let independent = fractal_perlin_3d(0.0, 0.0, 0.0, &options).unwrap();
         assert_vector(independent, -0.15382253414265762, 0xbfc3b074f0c3e952);
     }
 
     #[test]
     fn keeps_plain_fbm_when_every_weight_is_one() {
-        let weighted = FractalPerlinNoise2D::new(&FractalPerlinOptions {
-            amplitudes: Some(vec![1.0, 1.0, 1.0]),
-            ..seeded(9)
-        })
-        .unwrap();
-        let counted = FractalPerlinNoise2D::new(&FractalPerlinOptions {
-            octaves: Some(3),
-            ..seeded(9)
-        })
-        .unwrap();
+        let weighted =
+            FractalPerlinNoise2D::new(&seeded(9).with_amplitudes([1.0, 1.0, 1.0])).unwrap();
+        let counted = FractalPerlinNoise2D::new(&seeded(9).with_octaves(3)).unwrap();
         for (x, y) in [(1.5, 2.5), (-7.25, 3.125)] {
             assert_eq!(
                 weighted.noise(x, y).to_bits(),
@@ -342,16 +315,8 @@ mod weighted_and_independent_octaves {
     fn skips_an_octave_weighted_zero() {
         // A zero drops the octave from the sum and from the normalisation
         // alike.
-        let weighted = FractalPerlinNoise2D::new(&FractalPerlinOptions {
-            amplitudes: Some(vec![1.0, 0.0]),
-            ..seeded(9)
-        })
-        .unwrap();
-        let single = FractalPerlinNoise2D::new(&FractalPerlinOptions {
-            octaves: Some(1),
-            ..seeded(9)
-        })
-        .unwrap();
+        let weighted = FractalPerlinNoise2D::new(&seeded(9).with_amplitudes([1.0, 0.0])).unwrap();
+        let single = FractalPerlinNoise2D::new(&seeded(9).with_octaves(1)).unwrap();
         assert_eq!(
             weighted.noise(1.5, 2.5).to_bits(),
             single.noise(1.5, 2.5).to_bits()
@@ -360,12 +325,12 @@ mod weighted_and_independent_octaves {
 
     #[test]
     fn stays_within_bounds() {
-        let noise = FractalPerlinNoise3D::new(&FractalPerlinOptions {
-            amplitudes: Some(vec![1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0]),
-            independent_octaves: true,
-            frequency: 0.01,
-            ..seeded(3)
-        })
+        let noise = FractalPerlinNoise3D::new(
+            &seeded(3)
+                .with_amplitudes([1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0])
+                .with_independent_octaves(true)
+                .with_frequency(0.01),
+        )
         .unwrap();
         for i in 0..1000 {
             let i = f64::from(i);
@@ -376,11 +341,7 @@ mod weighted_and_independent_octaves {
 
     #[test]
     fn is_deterministic_and_differs_from_the_shared_field() {
-        let options = FractalPerlinOptions {
-            independent_octaves: true,
-            octaves: Some(5),
-            ..seeded("det")
-        };
+        let options = seeded("det").with_independent_octaves(true).with_octaves(5);
         let a = FractalPerlinNoise2D::new(&options)
             .unwrap()
             .noise(12.3, 45.6);
@@ -389,10 +350,7 @@ mod weighted_and_independent_octaves {
             .noise(12.3, 45.6);
         assert_eq!(a.to_bits(), b.to_bits());
 
-        let shared = FractalPerlinOptions {
-            independent_octaves: false,
-            ..options
-        };
+        let shared = options.with_independent_octaves(false);
         assert_ne!(
             a,
             FractalPerlinNoise2D::new(&shared)
@@ -404,11 +362,8 @@ mod weighted_and_independent_octaves {
     #[test]
     fn refuses_amplitudes_it_cannot_honour() {
         let refused = |amplitudes: &[f64]| {
-            FractalPerlinNoise2D::new(&FractalPerlinOptions {
-                amplitudes: Some(amplitudes.to_vec()),
-                ..Default::default()
-            })
-            .unwrap_err()
+            FractalPerlinNoise2D::new(&FractalPerlinOptions::default().with_amplitudes(amplitudes))
+                .unwrap_err()
         };
         assert_eq!(refused(&[]), FractalOptionsError::EmptyAmplitudes);
         assert_eq!(refused(&[0.0, 0.0]), FractalOptionsError::ZeroAmplitudes);
@@ -426,11 +381,9 @@ mod weighted_and_independent_octaves {
     fn refuses_octaves_and_amplitudes_together() {
         // `amplitudes` sets the number of octaves: a second count would
         // conflict.
-        let options = FractalPerlinOptions {
-            amplitudes: Some(vec![1.0, 1.0]),
-            octaves: Some(2),
-            ..Default::default()
-        };
+        let options = FractalPerlinOptions::default()
+            .with_amplitudes([1.0, 1.0])
+            .with_octaves(2);
         assert_eq!(
             FractalPerlinNoise2D::new(&options).unwrap_err(),
             FractalOptionsError::OctavesAndAmplitudes
@@ -442,10 +395,7 @@ mod weighted_and_independent_octaves {
     #[test]
     fn refuses_zero_octaves() {
         // Rust-specific: the other packages divide by zero instead.
-        let options = FractalPerlinOptions {
-            octaves: Some(0),
-            ..Default::default()
-        };
+        let options = FractalPerlinOptions::default().with_octaves(0);
         assert_eq!(
             FractalPerlinNoise1D::new(&options).unwrap_err(),
             FractalOptionsError::ZeroOctaves

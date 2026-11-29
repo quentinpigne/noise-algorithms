@@ -105,14 +105,14 @@ fn matches_for_stacked_octaves_whatever_the_fractal_settings() {
     // same order, not just reach the same total.
     for octaves in [1, 2, 3, 7] {
         for lacunarity in [2.0, 1.87] {
-            assert_fractals_agree(&FractalPerlinOptions {
-                seed: "agreement".into(),
-                octaves: Some(octaves),
-                lacunarity,
-                persistence: 0.43,
-                frequency: 0.017,
-                ..Default::default()
-            });
+            assert_fractals_agree(
+                &FractalPerlinOptions::default()
+                    .with_seed("agreement")
+                    .with_octaves(octaves)
+                    .with_lacunarity(lacunarity)
+                    .with_persistence(0.43)
+                    .with_frequency(0.017),
+            );
         }
     }
 }
@@ -126,15 +126,15 @@ fn matches_for_weighted_and_independent_octaves() {
             vec![1.0, 0.0, 2.0, 0.5],
             vec![0.0, 1.0, 1.0, 2.0, 2.0, 1.0],
         ] {
-            assert_fractals_agree(&FractalPerlinOptions {
-                seed: "agreement".into(),
-                amplitudes: Some(amplitudes),
-                independent_octaves,
-                lacunarity: 2.0,
-                persistence: 0.5,
-                frequency: 0.013,
-                ..Default::default()
-            });
+            assert_fractals_agree(
+                &FractalPerlinOptions::default()
+                    .with_seed("agreement")
+                    .with_amplitudes(amplitudes)
+                    .with_independent_octaves(independent_octaves)
+                    .with_lacunarity(2.0)
+                    .with_persistence(0.5)
+                    .with_frequency(0.013),
+            );
         }
     }
 }

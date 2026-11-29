@@ -45,11 +45,9 @@ impl Gray {
 }
 
 fn options() -> FractalPerlinOptions {
-    FractalPerlinOptions {
-        seed: SEED.into(),
-        frequency: SCALE,
-        ..Default::default()
-    }
+    FractalPerlinOptions::default()
+        .with_seed(SEED)
+        .with_frequency(SCALE)
 }
 
 /// Map a noise value in [-1, 1] to a grayscale byte in [0, 255].

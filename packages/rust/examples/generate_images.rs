@@ -23,14 +23,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         .unwrap_or_else(|| "perlin-noise-2d.png".to_owned());
 
     let field = fractal_perlin_grid(
-        &FractalPerlinOptions {
-            seed: 0.into(),
-            frequency: 1.0 / 64.0,
-            octaves: Some(6),
-            lacunarity: 2.5,
-            persistence: 0.2,
-            ..Default::default()
-        },
+        &FractalPerlinOptions::default()
+            .with_seed(0)
+            .with_frequency(1.0 / 64.0)
+            .with_octaves(6)
+            .with_lacunarity(2.5)
+            .with_persistence(0.2),
         &GridRegion {
             width: SIZE,
             height: SIZE,

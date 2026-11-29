@@ -68,16 +68,25 @@ is the 2015 legacy.)
 - **Single-octave generators take the seed directly** (`PerlinNoise2D::new(42)`,
   `perlin_2d(x, y, "my-world")`): their options object would hold nothing else.
   `Default` is seed `0`.
-- **Fractal options** are `FractalPerlinOptions`, built with
-  `..Default::default()`; same field names and defaults as elsewhere (`seed = 0`,
-  `octaves = None` → 4, `lacunarity = 2`, `persistence = 0.5`,
-  `frequency = 0.01`, `amplitudes = None`, `independent_octaves = false`).
-  `octaves` is an `Option` because, as in Python, giving it *with* `amplitudes`
-  is an error.
+- **Fractal options** are `FractalPerlinOptions`, built as
+  `FractalPerlinOptions::default().with_seed(42).with_octaves(6)`; same field
+  names and defaults as elsewhere (`seed = 0`, `octaves = None` → 4,
+  `lacunarity = 2`, `persistence = 0.5`, `frequency = 0.01`, `amplitudes = None`,
+  `independent_octaves = false`). `octaves` is an `Option` because, as in Python,
+  giving it *with* `amplitudes` is an error.
+- **`FractalPerlinOptions` is `#[non_exhaustive]` — keep it that way.** Without
+  it, adding a field is a semver *major* (it breaks any struct literal or pattern
+  naming every field), and TS/Python add options in minors (1.1.0 did). The cost:
+  no struct literal outside the crate, not even with `..Default::default()`
+  (E0639) — hence one `with_*` method per field, which a new option must add too.
+  The fields stay `pub` (readable, assignable on an owned value). A
+  `compile_fail` doctest on the struct pins the attribute. The `*Region` structs
+  are deliberately left exhaustive: a region is unlikely to grow a field.
 - **Errors:** what TS throws (`RangeError`) and Python raises (`ValueError`) is a
   `Result<_, FractalOptionsError>` here, from the fractal constructors and every
-  fractal one-shot. `octaves: Some(0)` is refused too (`ZeroOctaves`) — the other
-  packages divide by zero instead; it is the one deliberate divergence.
+  fractal one-shot — the `with_*` methods check nothing. `with_octaves(0)` is
+  refused too (`ZeroOctaves`) — the other packages divide by zero instead; it is
+  the one deliberate divergence.
 - **`noise` is an inherent method _and_ a trait method.** The inherent one holds
   the code, so callers need no trait import; the `NoiseGenerator{D}D` impl
   delegates to it, for generic code and trait objects.

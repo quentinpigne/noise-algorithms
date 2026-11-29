@@ -14,11 +14,8 @@ use crate::{FractalNoiseGenerator2D, NoiseGenerator2D};
 /// ```
 /// use noise_algorithms::perlin_noise::{FractalPerlinNoise2D, FractalPerlinOptions};
 ///
-/// let fractal = FractalPerlinNoise2D::new(&FractalPerlinOptions {
-///     seed: 42.into(),
-///     frequency: 0.05,
-///     ..Default::default()
-/// })?;
+/// let options = FractalPerlinOptions::default().with_seed(42).with_frequency(0.05);
+/// let fractal = FractalPerlinNoise2D::new(&options)?;
 /// let value = fractal.noise(1.5, 2.5);
 /// assert!((-1.0..=1.0).contains(&value));
 /// # Ok::<(), noise_algorithms::FractalOptionsError>(())

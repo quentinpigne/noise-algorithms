@@ -65,7 +65,7 @@ cargo add noise-algorithms
 ```rust
 use noise_algorithms::perlin_noise::{FractalPerlinOptions, fractal_perlin_2d};
 
-let options = FractalPerlinOptions { seed: 42.into(), ..Default::default() };
+let options = FractalPerlinOptions::default().with_seed(42);
 println!("{}", fractal_perlin_2d(12.0, 7.0, &options).unwrap()); // fractal value in [-1, 1]
 ```
 

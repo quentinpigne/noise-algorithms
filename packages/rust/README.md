@@ -46,11 +46,7 @@ let value = PerlinNoise2D::new(42).noise(12.0, 7.0);
 let value = perlin_2d(12.0, 7.0, 42);
 
 // Fractal (multi-octave): the options are validated, hence the `Result`
-let options = FractalPerlinOptions {
-    seed: 42.into(),
-    octaves: Some(6),
-    ..Default::default()
-};
+let options = FractalPerlinOptions::default().with_seed(42).with_octaves(6);
 let value = FractalPerlinNoise2D::new(&options).unwrap().noise(12.0, 7.0);
 let value = fractal_perlin_2d(12.0, 7.0, &options).unwrap();
 ```
@@ -80,29 +76,44 @@ let named = PerlinNoise3D::new("my-world");
 
 A single-octave generator takes only its seed. A fractal generator takes a
 `FractalPerlinOptions`, whose fields and defaults are those of the other
-packages — name the ones you need, and take the rest from `Default`:
+packages. Start from `FractalPerlinOptions::default()` and set the ones you need
+with its `with_*` methods, in any order:
 
-| Field | Default | Description |
-| --- | --- | --- |
-| `seed` | `0` | The seed (see above): `42.into()`, `"my-world".into()`. |
-| `octaves` | `None` (4) | Number of noise layers summed together. |
-| `lacunarity` | `2.0` | Frequency multiplier between successive octaves. |
-| `persistence` | `0.5` | Amplitude multiplier between successive octaves. |
-| `frequency` | `0.01` | Base frequency applied to the first octave. |
-| `amplitudes` | `None` | Weight of each octave, on top of `persistence`; its length sets the number of octaves. |
-| `independent_octaves` | `false` | Give each octave its own permutation and coordinate offset. |
+```rust
+use noise_algorithms::perlin_noise::FractalPerlinOptions;
 
-**Weighted octaves.** `amplitudes: Some(vec![1.0, 1.0, 2.0, 2.0, 2.0, 1.0])`
-makes octave `i` weigh `amplitudes[i] × persistence^i`, which lets a field favour
-a band of scales instead of following the persistence curve alone. A zero skips
+let options = FractalPerlinOptions::default()
+    .with_seed("my-world")
+    .with_frequency(0.02)
+    .with_octaves(6);
+```
+
+| Field | Set with | Default | Description |
+| --- | --- | --- | --- |
+| `seed` | `with_seed` | `0` | The seed (see above): an integer or a string. |
+| `octaves` | `with_octaves` | `None` (4) | Number of noise layers summed together. |
+| `lacunarity` | `with_lacunarity` | `2.0` | Frequency multiplier between successive octaves. |
+| `persistence` | `with_persistence` | `0.5` | Amplitude multiplier between successive octaves. |
+| `frequency` | `with_frequency` | `0.01` | Base frequency applied to the first octave. |
+| `amplitudes` | `with_amplitudes` | `None` | Weight of each octave, on top of `persistence`; its length sets the number of octaves. |
+| `independent_octaves` | `with_independent_octaves` | `false` | Give each octave its own permutation and coordinate offset. |
+
+The fields are public, so you can read them, or change one on options you own
+(`options.frequency = 0.05`). The struct is `#[non_exhaustive]`, though, so it
+cannot be written as a struct literal: that is what lets a future option arrive
+in a minor release instead of breaking your code.
+
+**Weighted octaves.** `with_amplitudes([1.0, 1.0, 2.0, 2.0, 2.0, 1.0])` makes
+octave `i` weigh `amplitudes[i] × persistence^i`, which lets a field favour a
+band of scales instead of following the persistence curve alone. A zero skips
 its octave. Its length is the number of octaves, so it is given instead of
 `octaves`, never with it.
 
 **Independent octaves.** By default every octave samples the same source, so
 the layers share one lattice: they all cross zero at the origin and wherever
-their lattices line up. With `independent_octaves: true`, each octave draws its
-own permutation and a coordinate offset from the seed — the choice for a field
-you read against thresholds, where those shared zeros would show.
+their lattices line up. With `with_independent_octaves(true)`, each octave draws
+its own permutation and a coordinate offset from the seed — the choice for a
+field you read against thresholds, where those shared zeros would show.
 
 **Errors.** Options that cannot be honoured — `octaves` and `amplitudes`
 together, zero octaves, an empty `amplitudes`, a non-finite or all-zero weight —
@@ -143,12 +154,8 @@ nested `Vec`s:
 use noise_algorithms::perlin_noise::{FractalPerlinNoise2D, FractalPerlinOptions};
 use noise_algorithms::{GridRegion, sample_grid};
 
-let generator = FractalPerlinNoise2D::new(&FractalPerlinOptions {
-    seed: 42.into(),
-    frequency: 0.03,
-    ..Default::default()
-})
-.unwrap();
+let options = FractalPerlinOptions::default().with_seed(42).with_frequency(0.03);
+let generator = FractalPerlinNoise2D::new(&options).unwrap();
 let image = sample_grid(&generator, &GridRegion {
     width: 256,
     height: 256,
@@ -174,7 +181,7 @@ use noise_algorithms::GridRegion;
 use noise_algorithms::perlin_noise::{FractalPerlinOptions, fractal_perlin_grid};
 
 let image = fractal_perlin_grid(
-    &FractalPerlinOptions { seed: 42.into(), frequency: 0.03, ..Default::default() },
+    &FractalPerlinOptions::default().with_seed(42).with_frequency(0.03),
     &GridRegion { width: 256, height: 256, ..Default::default() },
 )
 .unwrap();
@@ -191,7 +198,7 @@ use noise_algorithms::perlin_noise::{FractalPerlinOptions, fractal_perlin_grid};
 use noise_algorithms::{GridRegion, to_unit_range};
 
 let image = fractal_perlin_grid(
-    &FractalPerlinOptions { seed: 42.into(), frequency: 0.03, ..Default::default() },
+    &FractalPerlinOptions::default().with_seed(42).with_frequency(0.03),
     &GridRegion { width: 256, height: 256, ..Default::default() },
 )
 .unwrap();

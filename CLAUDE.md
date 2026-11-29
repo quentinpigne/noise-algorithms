@@ -96,9 +96,9 @@ Each algorithm exposes, per dimension, a **class** (reuse) and a one-shot
 curve/image/volume. `toUnitRange` remaps `[-1, 1]` → `[0, 1]`.
 
 Conventions: seed is `number | string` (default `0`); output is `[-1, 1]`; the API
-is idiomatic per language (TS options object, Python keyword-only, Rust options
-struct + `..Default::default()`) but the **names are homogeneous** (only casing
-differs).
+is idiomatic per language (TS options object, Python keyword-only, Rust
+`#[non_exhaustive]` options struct + `with_*` methods) but the **names are
+homogeneous** (only casing differs).
 
 Adding a new algorithm → follow the same 4-entry-per-dimension shape, keep names
 homogeneous across packages, and add conformance vectors.

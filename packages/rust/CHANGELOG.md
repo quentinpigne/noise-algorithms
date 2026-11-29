@@ -17,7 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - fractal (fBm) generators `FractalPerlinNoise{1,2,3}D` and one-shot functions
     `fractal_perlin_{1,2,3}d`, configured by `FractalPerlinOptions` (`octaves`,
     `lacunarity`, `persistence`, `frequency`), with weighted octaves
-    (`amplitudes`) and independent octaves (`independent_octaves`);
+    (`amplitudes`) and independent octaves (`independent_octaves`). The options
+    are set with chained `with_*` methods
+    (`FractalPerlinOptions::default().with_seed(42).with_octaves(6)`); the
+    struct is `#[non_exhaustive]`, so a new option can come in a minor release;
   - region one-shots `perlin_line` / `perlin_grid` / `perlin_volume` and their
     `fractal_perlin_…` counterparts.
 - `Seed`: any integer (taken modulo 2³²) or string (hashed with FNV-1a) selects

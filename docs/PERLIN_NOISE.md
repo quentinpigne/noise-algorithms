@@ -491,9 +491,12 @@ points per dimension, differing only by each language's casing convention:
 
 The remaining differences are idiomatic: TS takes a single options object
 (`new FractalPerlinNoise2D({ octaves, frequency, … })`), Python uses
-keyword-only arguments, and Rust an options struct completed with
-`..Default::default()`. Every parameter is optional and named, so new ones can
-be added without breaking existing call sites.
+keyword-only arguments, and Rust an options struct set with chained methods
+(`FractalPerlinOptions::default().with_seed(42).with_octaves(6)`). Every
+parameter is optional and named, so new ones can be added without breaking
+existing call sites. In Rust that takes `#[non_exhaustive]`: a struct literal
+naming every field would break on a new one, so the struct cannot be written
+as a literal outside the crate at all.
 
 > **Cross-language note.** Every package builds the permutation table with the
 > same portable PRNG — a 32-bit **xorshift32** (`utils/seeded-random.ts` /

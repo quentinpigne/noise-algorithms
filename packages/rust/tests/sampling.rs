@@ -56,11 +56,11 @@ mod sample_grid {
 
     #[test]
     fn returns_a_height_by_width_grid_indexed_as_grid_y_x() {
-        let generator = FractalPerlinNoise2D::new(&FractalPerlinOptions {
-            seed: 42.into(),
-            frequency: 0.05,
-            ..Default::default()
-        })
+        let generator = FractalPerlinNoise2D::new(
+            &FractalPerlinOptions::default()
+                .with_seed(42)
+                .with_frequency(0.05),
+        )
         .unwrap();
         let grid = sample_grid(
             &generator,
@@ -181,11 +181,7 @@ mod region_one_shots_match_building_a_generator_and_sampling_it {
 
     #[test]
     fn fractal_perlin_line_is_sample_line_over_fractal_perlin_noise_1d() {
-        let options = FractalPerlinOptions {
-            seed: 7.into(),
-            octaves: Some(3),
-            ..Default::default()
-        };
+        let options = FractalPerlinOptions::default().with_seed(7).with_octaves(3);
         let region = LineRegion {
             count: 5,
             ..Default::default()
@@ -198,11 +194,9 @@ mod region_one_shots_match_building_a_generator_and_sampling_it {
 
     #[test]
     fn fractal_perlin_grid_is_sample_grid_over_fractal_perlin_noise_2d() {
-        let options = FractalPerlinOptions {
-            seed: 42.into(),
-            frequency: 0.05,
-            ..Default::default()
-        };
+        let options = FractalPerlinOptions::default()
+            .with_seed(42)
+            .with_frequency(0.05);
         let region = GridRegion {
             width: 4,
             height: 4,
@@ -216,10 +210,7 @@ mod region_one_shots_match_building_a_generator_and_sampling_it {
 
     #[test]
     fn fractal_perlin_volume_is_sample_volume_over_fractal_perlin_noise_3d() {
-        let options = FractalPerlinOptions {
-            seed: 2.into(),
-            ..Default::default()
-        };
+        let options = FractalPerlinOptions::default().with_seed(2);
         let region = VolumeRegion {
             width: 2,
             height: 2,
@@ -234,10 +225,7 @@ mod region_one_shots_match_building_a_generator_and_sampling_it {
 
     #[test]
     fn fractal_region_one_shots_refuse_invalid_options() {
-        let options = FractalPerlinOptions {
-            amplitudes: Some(vec![]),
-            ..Default::default()
-        };
+        let options = FractalPerlinOptions::default().with_amplitudes(Vec::new());
         assert!(fractal_perlin_line(&options, &LineRegion::default()).is_err());
         assert!(fractal_perlin_grid(&options, &GridRegion::default()).is_err());
         assert!(fractal_perlin_volume(&options, &VolumeRegion::default()).is_err());
