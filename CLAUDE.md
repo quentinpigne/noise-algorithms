@@ -106,7 +106,7 @@ homogeneous across packages, and add conformance vectors.
 ## Releasing
 
 - **Independent cycles per package.** Trigger = package-scoped git tags:
-  `typescript-v1.2.3`, `python-v1.0.0`, `rust-v0.1.0` (`-rc`/`rc` suffix →
+  `typescript-v1.2.3`, `python-v1.0.0`, `rust-v1.0.0` (`-rc`/`rc` suffix →
   pre-release channel).
 - CI (`.github/workflows/release.yml`) does install → test → build → **set version
   from the tag** → publish (npm + GitHub Packages; PyPI and crates.io via OIDC

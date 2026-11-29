@@ -8,7 +8,8 @@ invariant and architecture.
 **Status:** Perlin noise is complete — single-octave and fractal generators in
 1D/2D/3D, weighted and independent octaves, one-shots, region sampling and
 `to_unit_range` — and bit-for-bit identical to the TypeScript and Python
-packages. Not released yet (`0.1.0` in `CHANGELOG.md` is "Unreleased").
+packages. `1.0.0` is prepared but not released yet (its `CHANGELOG.md` entry is
+"Unreleased": date it when tagging).
 
 ## Commands (run from `packages/rust`)
 
@@ -21,6 +22,12 @@ cargo publish --dry-run             # what the snapshot job verifies
 cargo run --example generate_images # render a fractal field to a PNG
 UPDATE_SNAPSHOTS=1 cargo test --test perlin_image   # refresh the image snapshots
 ```
+
+**Stale library after a dry-run.** `cargo publish --dry-run` verifies the
+packaged copy (`target/package/…`) in the same `target/`, and its build can
+shadow the real library's fingerprint: the integration tests and doctests then
+link a library that ignores your edits to `src/` (`no method named …` on code
+that is plainly there). `cargo clean -p noise-algorithms` fixes it.
 
 ## Layout
 
@@ -123,6 +130,12 @@ is the 2015 legacy.)
   draw the same pixels. The renderers port the TypeScript ones operation for
   operation (`f64::round` = `Math.round` for these non-negative values). `png` is
   a dev-dependency only.
-- `cargo publish` runs from CI on `rust-v*` tags; the version comes from the tag
-  via `cargo set-version` and is **not** committed. Don't bump `Cargo.toml`
-  by hand for a release.
+- **Releasing**, as for TS/Python: a `chore(release): prepare rust X.Y.Z` commit
+  sets the version in `Cargo.toml` + `Cargo.lock` (`cargo set-version X.Y.Z`, or
+  edit and `cargo build`) and dates the `CHANGELOG.md` entry; then the
+  `rust-vX.Y.Z` tag, from which CI runs `cargo publish`. CI re-applies the tag's
+  version with `cargo set-version` — a no-op when they agree, but it **refuses
+  to go down**: a `rust-v1.1.0-rc.1` tag on a tree already at `1.1.0` fails the
+  release. For an rc, commit the rc version itself. Once a version is on
+  crates.io, `main`'s snapshot `cargo publish --dry-run` only warns that it
+  exists.

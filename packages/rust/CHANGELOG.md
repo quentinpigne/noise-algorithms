@@ -5,39 +5,37 @@ All notable changes to the `noise-algorithms` Rust crate are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - Unreleased
+## [1.0.0] - Unreleased
+
+First public release. The same seed produces the same field, bit for bit, as
+the TypeScript and Python packages at 1.1.0, and the output spans the full
+`[-1, 1]` range.
 
 ### Added
 
-- Perlin noise in 1D, 2D and 3D, bit-for-bit identical to the TypeScript and
-  Python packages (same conformance vectors, same image snapshots), in the
-  `perlin_noise` module:
-  - single-octave generators `PerlinNoise{1,2,3}D` and one-shot functions
-    `perlin_{1,2,3}d`;
-  - fractal (fBm) generators `FractalPerlinNoise{1,2,3}D` and one-shot functions
-    `fractal_perlin_{1,2,3}d`, configured by `FractalPerlinOptions` (`octaves`,
-    `lacunarity`, `persistence`, `frequency`), with weighted octaves
-    (`amplitudes`) and independent octaves (`independent_octaves`). The options
-    are set with chained `with_*` methods
-    (`FractalPerlinOptions::default().with_seed(42).with_octaves(6)`); the
-    struct is `#[non_exhaustive]`, so a new option can come in a minor release;
-  - region one-shots `perlin_line` / `perlin_grid` / `perlin_volume` and their
-    `fractal_perlin_…` counterparts.
-- `Seed`: any integer (taken modulo 2³²) or string (hashed with FNV-1a) selects
-  the field.
-- The `FractalNoiseGenerator{1,2,3}D` traits, and `FractalOptionsError` for the
-  fractal options that cannot be honoured — including zero octaves, which the
-  other packages do not reject.
-- Region sampling for any generator: `sample_line` / `sample_grid` /
-  `sample_volume` over a `LineRegion` / `GridRegion` / `VolumeRegion`.
-- `to_unit_range`, remapping `[-1, 1]` to `[0, 1]`.
-- An image-rendering example (`cargo run --example generate_images`).
-
-- Initial Cargo crate scaffolding for the pure-Rust port of the library: package
-  metadata for crates.io, an `src/` layout and the `NoiseGenerator{1,2,3}D` traits
-  describing the generator contract (mirroring the TypeScript interfaces and the
-  Python protocols).
-- CI integration (`cargo fmt --check`, `cargo clippy`, `cargo test`,
-  `cargo build`), a snapshot job that verifies packaging with
-  `cargo publish --dry-run`, and a release job publishing to crates.io on
-  `rust-v*` tags via OIDC trusted publishing.
+- Perlin noise in 1D/2D/3D, single-octave and fractal (fBm), each as a reusable
+  generator and a one-shot function, in the `perlin_noise` module:
+  - single octave — `PerlinNoise{1,2,3}D` / `perlin_{1,2,3}d`
+  - fractal — `FractalPerlinNoise{1,2,3}D` / `fractal_perlin_{1,2,3}d`
+- `FractalPerlinOptions`, with the options and defaults of the other packages:
+  `octaves`, `lacunarity`, `persistence`, `frequency`, weighted octaves
+  (`amplitudes`) and independent octaves (`independent_octaves`). They are set
+  with chained `with_*` methods
+  (`FractalPerlinOptions::default().with_seed(42).with_octaves(6)`); the struct
+  is `#[non_exhaustive]`, so a new option can come in a minor release.
+- `FractalOptionsError`, returned by the fractal constructors and one-shots for
+  the options they cannot honour — including zero octaves, which the other
+  packages do not reject.
+- The per-dimension traits `NoiseGenerator{1,2,3}D` and
+  `FractalNoiseGenerator{1,2,3}D`, for generic code and trait objects. Every
+  generator also has `noise` as an inherent method, so calling it needs no
+  import.
+- Region sampling — `sample_line` / `sample_grid` / `sample_volume` over any
+  generator and a `LineRegion` / `GridRegion` / `VolumeRegion`, plus
+  per-algorithm one-shots (`perlin_grid`, `fractal_perlin_grid`, …).
+- `to_unit_range` helper to remap output from `[-1, 1]` to `[0, 1]`.
+- `Seed`: any integer (taken modulo 2³²) or string (hashed with FNV-1a, so named
+  seeds like `"my-world"` work).
+- Pure Rust with no runtime dependencies and no `unsafe` (`png` is a
+  dev-dependency, used only by the image tests and the `generate_images`
+  example). Requires Rust 1.85 or newer (edition 2024).
