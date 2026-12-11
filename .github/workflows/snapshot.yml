@@ -5,6 +5,11 @@ name: Snapshot
 # "dev" / pre-release channel points at the latest one:
 #   - TypeScript -> GitHub Packages   (X.Y.Z-dev.<run>.<attempt>, npm tag "dev")
 #   - Python     -> TestPyPI          (X.Y.Z.dev<run>, skip-existing)
+#   - Rust       -> no publish; `cargo publish --dry-run` verifies the crate
+#                   packages cleanly. crates.io is immutable and has no test
+#                   instance (no "TestPyPI" equivalent) and GitHub Packages does
+#                   not support Cargo, so pre-release builds are consumed via a
+#                   git dependency rather than a published snapshot.
 on:
   push:
     branches: [main]
@@ -70,3 +75,19 @@ jobs:
           repository-url: https://test.pypi.org/legacy/
           packages-dir: packages/python/dist
           skip-existing: true # idempotent on re-runs (don't fail if it exists)
+
+  rust:
+    name: Rust → package check (dry-run)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/rust
+      # No registry to publish to (see the header note); instead verify the crate
+      # builds and packages exactly as a real `cargo publish` would.
+      - run: cargo publish --dry-run

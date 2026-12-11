@@ -1,0 +1,27 @@
+[package]
+name = "noise-algorithms"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A collection of noise generation algorithms (Perlin, ...) in pure Rust"
+readme = "README.md"
+license = "MIT"
+authors = ["Quentin Pigné"]
+repository = "https://github.com/quentinpigne/noise-algorithms"
+homepage = "https://github.com/quentinpigne/noise-algorithms/tree/main/packages/rust#readme"
+documentation = "https://docs.rs/noise-algorithms"
+keywords = ["noise", "perlin", "perlin-noise", "procedural", "noise-generator"]
+categories = ["graphics", "mathematics", "algorithms"]
+
+[lib]
+name = "noise_algorithms"
+
+[lints.clippy]
+# Enforce the `utils.rs` + `utils/` module layout (edition 2018 style) rather
+# than `mod.rs` files, which are indistinguishable from one another in an editor.
+# A `restriction` lint, so it is off by default; CI runs clippy with -D warnings,
+# which turns this into a build failure.
+mod_module_files = "warn"
+
+[dev-dependencies]
+png = "0.18.1"

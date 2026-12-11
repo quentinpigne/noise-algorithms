@@ -56,3 +56,31 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
       - run: uv build
+
+  rust:
+    name: Rust (${{ matrix.rust-version }})
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/rust
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.85 is the MSRV declared in Cargo.toml (edition 2024 requires it);
+        # pinning it here makes rust-version an enforced guarantee rather than a
+        # claim. "stable" is what the release job builds with.
+        rust-version: ["1.85", "stable"]
+    steps:
+      - uses: actions/checkout@v4
+      # @master (not @stable) so the toolchain can come from the matrix.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust-version }}
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/rust
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo build --release
